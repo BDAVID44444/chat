@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS 错词本 · 全自动背景板</title>
+  <style>
+    :root {
+      --bg-1: #070b1f;
+      --bg-2: #1a245e;
+      --glass: rgba(255, 255, 255, 0.1);
+      --text: #f4f7ff;
+      --accent: #7de2fc;
+      --ok: #8fffa2;
+      --warn: #ffd166;
+      --danger: #ff8c8c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 700px at 10% 10%, #2939a9 0%, transparent 60%),
+                  radial-gradient(1000px 600px at 90% 20%, #4d2da8 0%, transparent 55%),
+                  linear-gradient(130deg, var(--bg-1), var(--bg-2));
+      overflow: hidden;
+    }
+
+    .stars::before,
+    .stars::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, rgba(255,255,255,.9) 1px, transparent 1px);
+      background-size: 55px 55px;
+      opacity: .22;
+      animation: drift 22s linear infinite;
+    }
+
+    .stars::after {
+      background-size: 90px 90px;
+      opacity: .12;
+      animation-duration: 35s;
+      animation-direction: reverse;
+    }
+
+    @keyframes drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(-55px); }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 1;
+      width: min(1180px, 94vw);
+      margin: 3vh auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      backdrop-filter: blur(10px);
+      background: var(--glass);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 18px;
+      box-shadow: 0 14px 38px rgba(0,0,0,.2);
+    }
+
+    .left {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.4vw, 1.9rem);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 span { color: var(--accent); text-shadow: 0 0 18px rgba(125,226,252,.35); }
+
+    .subtitle { margin: 0; opacity: .9; line-height: 1.55; font-size: .96rem; }
+
+    .auto-box {
+      border: 1px dashed rgba(255,255,255,.3);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      background: rgba(8, 17, 58, .25);
+    }
+
+    .auto-box label { font-size: .9rem; opacity: .9; }
+
+    input, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,.25);
+      color: var(--text);
+      background: rgba(255,255,255,.08);
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input::placeholder { color: rgba(255,255,255,.62); }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    button { cursor: pointer; transition: .2s ease; font-weight: 600; }
+    button:hover { transform: translateY(-1px); background: rgba(255,255,255,.15); }
+
+    .primary { border-color: rgba(143,255,162,.5); color: var(--ok); }
+    .secondary { border-color: rgba(255,209,102,.5); color: var(--warn); }
+    .danger { border-color: rgba(255,140,140,.45); color: var(--danger); }
+
+    .status {
+      font-size: .9rem;
+      min-height: 1.3rem;
+      opacity: .92;
+    }
+
+    .status.loading { color: var(--warn); }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--danger); }
+
+    .hint { font-size: .85rem; opacity: .82; margin: 0; }
+
+    .right {
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 10px;
+      min-height: 74vh;
+    }
+
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .top h2 { margin: 0; font-size: 1rem; }
+
+    #list {
+      overflow: auto;
+      padding-right: 4px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .item {
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(6, 13, 47, .35);
+    }
+
+    .item h3 { margin: 0 0 5px; font-size: 1.04rem; color: var(--accent); }
+    .meta { margin: 0 0 4px; font-size: .92rem; line-height: 1.45; opacity: .95; }
+    .tag {
+      display: inline-block;
+      font-size: .76rem;
+      margin-top: 6px;
+      color: #fff;
+      background: rgba(125,226,252,.25);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .right { min-height: auto; }
+    }
+  </style>
+</head>
+<body class="stars">
+  <div class="shell">
+    <section class="card left">
+      <h1>📘 IELTS <span>错词本 · 全自动</span></h1>
+      <p class="subtitle">你只输入错词（或错短语），剩下的交给系统：自动纠错、翻译、释义、例句、记忆钩子并保存。</p>
+
+      <div class="auto-box">
+        <label for="wrongOnly">我写错的词 / 短语：</label>
+        <input id="wrongOnly" placeholder="例如：enviroment / benificial / people is" />
+        <div class="actions">
+          <button id="autoAddBtn" class="primary">⚡ 一键自动修正并收录</button>
+          <button id="sampleBtn">✨ 加载示例</button>
+          <button id="startupBtn">🚀 开机启动向导</button>
+          <button id="fullBtn" class="secondary">🖥️ 全屏背景模式</button>
+          <button id="clearBtn" class="danger">🧹 清空</button>
+        </div>
+        <div id="status" class="status"></div>
+      </div>
+
+      <p class="hint">联网来源：Datamuse（拼写建议）+ MyMemory（中译）+ Free Dictionary API（释义/音标/例句）。双击右侧卡片可删除。</p>
+      <p class="hint">你可以点「开机启动向导」生成脚本模板，快速加入系统开机启动项。</p>
+    </section>
+
+    <section class="card right">
+      <div class="top">
+        <h2>🌌 我的错词轨道</h2>
+        <small id="count">0 词</small>
+      </div>
+      <div id="list"></div>
+    </section>
+  </div>
+
+  <dialog id="startupDialog" style="max-width:780px;width:92vw;border:1px solid rgba(255,255,255,.25);border-radius:14px;background:rgba(10,18,55,.95);color:#f4f7ff;padding:16px;">
+    <h3 style="margin:0 0 10px;">🚀 浏览器开机启动向导</h3>
+    <p class="hint" style="margin-bottom:10px;">当前页面地址：</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+      <input id="startupUrl" readonly style="flex:1;min-width:260px;" />
+      <button id="copyUrlBtn">复制地址</button>
+    </div>
+
+    <div class="hint" style="line-height:1.7;">
+      <strong>Windows：</strong>下载 <code>.bat</code>，放到「启动」文件夹（Win+R 输入 <code>shell:startup</code>）。<br/>
+      <strong>macOS：</strong>下载 <code>.command</code>，在「系统设置 → 通用 → 登录项」添加。<br/>
+      <strong>Linux(GNOME)：</strong>下载 <code>.desktop</code>，放入 <code>~/.config/autostart</code>。
+    </div>
+
+    <div class="actions" style="margin-top:12px;">
+      <button id="dlWin">下载 Windows 启动脚本</button>
+      <button id="dlMac">下载 macOS 启动脚本</button>
+      <button id="dlLinux">下载 Linux 启动脚本</button>
+      <button id="closeStartup" class="secondary">关闭</button>
+    </div>
+  </dialog>
+
+  <script>
+    const KEY = "ielts_mistake_wallboard_v2";
+    const listEl = document.getElementById("list");
+    const countEl = document.getElementById("count");
+    const wrongOnlyEl = document.getElementById("wrongOnly");
+    const statusEl = document.getElementById("status");
+
+    const load = () => JSON.parse(localStorage.getItem(KEY) || "[]");
+    const save = (data) => localStorage.setItem(KEY, JSON.stringify(data));
+
+    function setStatus(text = "", type = "") {
+      statusEl.className = `status ${type}`.trim();
+      statusEl.textContent = text;
+    }
+
+    function esc(str = "") {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function downloadFile(name, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openStartupGuide() {
+      const dialog = document.getElementById("startupDialog");
+      const urlInput = document.getElementById("startupUrl");
+      urlInput.value = location.href;
+      dialog.showModal();
+    }
+
+    function render() {
+      const data = load();
+      countEl.textContent = `${data.length} 词`;
+      listEl.innerHTML = "";
+
+      if (!data.length) {
+        listEl.innerHTML = '<p class="hint">还没有错词，先输入一个错误词试试 🚀</p>';
+        return;
+      }
+
+      data.forEach((item, index) => {
+        const wrap = document.createElement("article");
+        wrap.className = "item";
+        wrap.innerHTML = `
+          <h3>${esc(item.correct)} ${item.phonetic ? `<small>${esc(item.phonetic)}</small>` : ""}</h3>
+          <p class="meta">❌ 你写的：${esc(item.wrong)}</p>
+          <p class="meta">🇨🇳 翻译：${esc(item.translation || "（暂无）")}</p>
+          <p class="meta">📚 释义：${esc(item.definition || "（暂无）")}</p>
+          <p class="meta">📝 例句：${esc(item.example || "（暂无）")}</p>
+          <p class="meta">🧠 记忆钩子：${esc(item.trick || "（暂无）")}</p>
+          <span class="tag">${esc(item.scene || "自动识别")}</span>
+        `;
+
+        wrap.addEventListener("dblclick", () => {
+          const data = load();
+          data.splice(index, 1);
+          save(data);
+          render();
+        });
+
+        listEl.appendChild(wrap);
+      });
+    }
+
+    async function fetchSuggestion(wrong) {
+      const url = `https://api.datamuse.com/sug?s=${encodeURIComponent(wrong)}&max=5`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("拼写建议服务不可用");
+      const arr = await res.json();
+      if (!Array.isArray(arr) || !arr.length) return wrong;
+      return (arr[0].word || wrong).toLowerCase();
+    }
+
+    async function fetchTranslation(text) {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|zh-CN`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("翻译服务不可用");
+      const json = await res.json();
+      return json?.responseData?.translatedText || "";
+    }
+
+    async function fetchDictionary(word) {
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+      if (!res.ok) return { phonetic: "", definition: "", example: "" };
+      const data = await res.json();
+      const first = Array.isArray(data) ? data[0] : null;
+      const phonetic = first?.phonetic || first?.phonetics?.find(p => p?.text)?.text || "";
+      const meaning = first?.meanings?.[0]?.definitions?.[0] || {};
+      return {
+        phonetic,
+        definition: meaning.definition || "",
+        example: meaning.example || ""
+      };
+    }
+
+    function guessScene(input) {
+      if (/\s/.test(input)) return "语法/搭配";
+      if (input.length >= 8) return "写作高频";
+      return "词汇拼写";
+    }
+
+    function buildTrick(wrong, correct, translation) {
+      if (wrong.toLowerCase() === correct.toLowerCase()) {
+        return `这个词本身拼写正确，重点记中文义：${translation || "请结合例句记忆"}`;
+      }
+      return `对比记忆：${wrong} → ${correct}。每天看 3 次，写 3 遍，并用它造句 1 次。`;
+    }
+
+    async function autoAdd() {
+      const wrongRaw = wrongOnlyEl.value.trim();
+      if (!wrongRaw) {
+        setStatus("请先输入一个错词或错短语", "err");
+        return;
+      }
+
+      setStatus("正在联网自动处理：纠错 + 翻译 + 释义 + 例句...", "loading");
+
+      try {
+        const corrected = await fetchSuggestion(wrongRaw);
+        const [translation, dict] = await Promise.all([
+          fetchTranslation(corrected),
+          fetchDictionary(corrected)
+        ]);
+
+        const item = {
+          wrong: wrongRaw,
+          correct: corrected,
+          translation,
+          phonetic: dict.phonetic,
+          definition: dict.definition,
+          example: dict.example,
+          scene: guessScene(wrongRaw),
+          trick: buildTrick(wrongRaw, corrected, translation),
+          createdAt: new Date().toISOString()
+        };
+
+        const data = load();
+        data.unshift(item);
+        save(data);
+        render();
+        wrongOnlyEl.value = "";
+        setStatus(`已自动收录：${item.wrong} → ${item.correct}`, "ok");
+      } catch (err) {
+        console.error(err);
+        setStatus("自动处理失败：网络不可用或接口限制，请稍后再试。", "err");
+      }
+    }
+
+    document.getElementById("autoAddBtn").addEventListener("click", autoAdd);
+    document.getElementById("startupBtn").addEventListener("click", openStartupGuide);
+    wrongOnlyEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") autoAdd();
+    });
+
+    document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        setStatus("已复制页面地址，可粘贴到浏览器启动页或脚本中。", "ok");
+      } catch {
+        setStatus("复制失败，请手动复制弹窗中的地址。", "err");
+      }
+    });
+
+    document.getElementById("closeStartup").addEventListener("click", () => {
+      document.getElementById("startupDialog").close();
+    });
+
+    document.getElementById("dlWin").addEventListener("click", () => {
+      const target = location.href;
+      const content = `@echo off\r\nstart "" "${target}"\r\n`;
+      downloadFile("IELTS-Wallboard-Startup.bat", content);
+      setStatus("已下载 Windows 启动脚本。", "ok");
+    });
+
+    document.getElementById("dlMac").addEventListener("click", () => {
+      const target = location.href;
+      const content = `#!/bin/bash\nopen \"${target}\"\n`;
+      downloadFile("IELTS-Wallboard-Startup.command", content);
+      setStatus("已下载 macOS 启动脚本。", "ok");
+    });
+
+    document.getElementById("dlLinux").addEventListener("click", () => {
+      const target = location.href;
+      const content = `[Desktop Entry]\nType=Application\nName=IELTS Wallboard\nExec=xdg-open \"${target}\"\nX-GNOME-Autostart-enabled=true\n`;
+      downloadFile("IELTS-Wallboard-Startup.desktop", content);
+      setStatus("已下载 Linux 启动项文件。", "ok");
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!confirm("确定要清空全部错词吗？")) return;
+      localStorage.removeItem(KEY);
+      render();
+      setStatus("已清空", "ok");
+    });
+
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      const sample = [
+        {
+          wrong: "enviroment",
+          correct: "environment",
+          translation: "环境",
+          phonetic: "/ɪnˈvaɪrənmənt/",
+          definition: "the surroundings or conditions in which a person, animal, or plant lives.",
+          example: "A clean environment is essential for health.",
+          scene: "词汇拼写",
+          trick: "对比记忆：enviroment → environment（中间有 n）。"
+        },
+        {
+          wrong: "benificial",
+          correct: "beneficial",
+          translation: "有益的",
+          phonetic: "/ˌbenɪˈfɪʃl/",
+          definition: "helpful, useful, or good.",
+          example: "Regular exercise is beneficial to mental health.",
+          scene: "写作高频",
+          trick: "bene- 像 benefit，后面是 -ficial 不是 -ficial。"
+        }
+      ];
+      save(sample);
+      render();
+      setStatus("已加载示例，可直接改成你的错词。", "ok");
+    });
+
+    document.getElementById("fullBtn").addEventListener("click", async () => {
+      const elem = document.documentElement;
+      if (!document.fullscreenElement) {
+        await elem.requestFullscreen?.();
+      } else {
+        await document.exitFullscreen?.();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
