@@ -190,6 +190,7 @@
         <div class="actions">
           <button id="autoAddBtn" class="primary">⚡ 一键自动修正并收录</button>
           <button id="sampleBtn">✨ 加载示例</button>
+          <button id="startupBtn">🚀 开机启动向导</button>
           <button id="fullBtn" class="secondary">🖥️ 全屏背景模式</button>
           <button id="clearBtn" class="danger">🧹 清空</button>
         </div>
@@ -197,7 +198,7 @@
       </div>
 
       <p class="hint">联网来源：Datamuse（拼写建议）+ MyMemory（中译）+ Free Dictionary API（释义/音标/例句）。双击右侧卡片可删除。</p>
-      <p class="hint">建议把本页加入浏览器开机启动标签页，等于每天自动看到你的错词背景板。</p>
+      <p class="hint">你可以点「开机启动向导」生成脚本模板，快速加入系统开机启动项。</p>
     </section>
 
     <section class="card right">
@@ -208,6 +209,28 @@
       <div id="list"></div>
     </section>
   </div>
+
+  <dialog id="startupDialog" style="max-width:780px;width:92vw;border:1px solid rgba(255,255,255,.25);border-radius:14px;background:rgba(10,18,55,.95);color:#f4f7ff;padding:16px;">
+    <h3 style="margin:0 0 10px;">🚀 浏览器开机启动向导</h3>
+    <p class="hint" style="margin-bottom:10px;">当前页面地址：</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+      <input id="startupUrl" readonly style="flex:1;min-width:260px;" />
+      <button id="copyUrlBtn">复制地址</button>
+    </div>
+
+    <div class="hint" style="line-height:1.7;">
+      <strong>Windows：</strong>下载 <code>.bat</code>，放到「启动」文件夹（Win+R 输入 <code>shell:startup</code>）。<br/>
+      <strong>macOS：</strong>下载 <code>.command</code>，在「系统设置 → 通用 → 登录项」添加。<br/>
+      <strong>Linux(GNOME)：</strong>下载 <code>.desktop</code>，放入 <code>~/.config/autostart</code>。
+    </div>
+
+    <div class="actions" style="margin-top:12px;">
+      <button id="dlWin">下载 Windows 启动脚本</button>
+      <button id="dlMac">下载 macOS 启动脚本</button>
+      <button id="dlLinux">下载 Linux 启动脚本</button>
+      <button id="closeStartup" class="secondary">关闭</button>
+    </div>
+  </dialog>
 
   <script>
     const KEY = "ielts_mistake_wallboard_v2";
@@ -231,6 +254,23 @@
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#39;");
+    }
+
+    function downloadFile(name, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openStartupGuide() {
+      const dialog = document.getElementById("startupDialog");
+      const urlInput = document.getElementById("startupUrl");
+      urlInput.value = location.href;
+      dialog.showModal();
     }
 
     function render() {
@@ -352,8 +392,43 @@
     }
 
     document.getElementById("autoAddBtn").addEventListener("click", autoAdd);
+    document.getElementById("startupBtn").addEventListener("click", openStartupGuide);
     wrongOnlyEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter") autoAdd();
+    });
+
+    document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        setStatus("已复制页面地址，可粘贴到浏览器启动页或脚本中。", "ok");
+      } catch {
+        setStatus("复制失败，请手动复制弹窗中的地址。", "err");
+      }
+    });
+
+    document.getElementById("closeStartup").addEventListener("click", () => {
+      document.getElementById("startupDialog").close();
+    });
+
+    document.getElementById("dlWin").addEventListener("click", () => {
+      const target = location.href;
+      const content = `@echo off\r\nstart "" "${target}"\r\n`;
+      downloadFile("IELTS-Wallboard-Startup.bat", content);
+      setStatus("已下载 Windows 启动脚本。", "ok");
+    });
+
+    document.getElementById("dlMac").addEventListener("click", () => {
+      const target = location.href;
+      const content = `#!/bin/bash\nopen \"${target}\"\n`;
+      downloadFile("IELTS-Wallboard-Startup.command", content);
+      setStatus("已下载 macOS 启动脚本。", "ok");
+    });
+
+    document.getElementById("dlLinux").addEventListener("click", () => {
+      const target = location.href;
+      const content = `[Desktop Entry]\nType=Application\nName=IELTS Wallboard\nExec=xdg-open \"${target}\"\nX-GNOME-Autostart-enabled=true\n`;
+      downloadFile("IELTS-Wallboard-Startup.desktop", content);
+      setStatus("已下载 Linux 启动项文件。", "ok");
     });
 
     document.getElementById("clearBtn").addEventListener("click", () => {
